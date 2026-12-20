@@ -36,7 +36,11 @@ jobs:
           HUB_ID: ${{ vars.SF_DEVHUB_ID }}
         run: |
           set -eo pipefail
-          printf '%s' "$AUTH_URL" | sf org login sfdx-url --sfdx-url-stdin -a packaging --json >/dev/null
+          auth_file=$(mktemp)
+          trap 'rm -f "$auth_file"' EXIT
+          printf '%s' "$AUTH_URL" > "$auth_file"
+          unset AUTH_URL
+          sf org login sfdx-url -f "$auth_file" -a packaging --json | jq -r '.name // "Authenticated"'
           sf org display -o packaging --json | jq -e --arg hub "$HUB_ID" '.result.id == $hub and ($hub | length == 18)'
       - name: Select or build a validated version
         id: build
