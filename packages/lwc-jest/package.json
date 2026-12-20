@@ -1,0 +1,23 @@
+{
+  "name": "@evan-hyer/lwc-jest",
+  "version": "0.1.0",
+  "description": "Isolated Salesforce LWC fixtures, named case tables, event and wire assertions for Jest",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/evan-hyer/apex-unit-testing-pattern.git",
+    "directory": "packages/lwc-jest"
+  },
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts"
+  ],
+  "peerDependencies": {
+    "@salesforce/sfdx-lwc-jest": "7.9.0 || 8.0.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT"
+}

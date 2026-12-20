@@ -1,0 +1,13 @@
+.sf/
+.sfdx/
+.env*
+*.key
+*.pem
+*.log
+*.auth
+node_modules/
+coverage/
+.local/
+*.tgz
+.vscode/
+.DS_Store

@@ -1,0 +1,68 @@
+# SfCheck and LWC Jest helpers
+
+Test one Salesforce decision from both sides. A single [table of 14 service credits](examples/main/default/staticresources/RelayExamples.resource) drives a real Apex controller test and 14 named Jest cases. The Apex test checks the policy. Jest checks the request and what an agent sees after a mocked response.
+
+| Choose a library | Install | Example |
+| --- | --- | --- |
+| [SfCheck](packages/apex) | Deploy test-only Apex source | [Compare multiple fields per case](examples/main/default/classes/RelayContractTest.cls) |
+| [@evan-hyer/lwc-jest](https://www.npmjs.com/package/@evan-hyer/lwc-jest) | npm dev dependency alongside Salesforce's Jest runner | [Watch a stale response get discarded](examples/main/default/lwc/relayCredit/__tests__/relayCredit.test.js) |
+
+[Summit Supply testing lab](https://github.com/evan-hyer/salesforce-patterns/blob/main/docs/testing.md) · [Fixtures and caching](docs/fixtures.md) · [Research and tradeoffs](docs/design.md) · [Releases](docs/releases.md)
+
+## Apex in five minutes
+
+Clone this repository and set `my-dev` to the alias of an authorized development org. Validate without retaining any changes.
+
+```sh
+sf project deploy start --dry-run --target-org my-dev --source-dir packages/apex --source-dir examples --test-level RunSpecifiedTests --tests SfCheckTest --tests RelayContractTest --tests RenewalFixtureTest --tests CacheContractTest --wait 15
+```
+
+For the library alone, deploy only `packages/apex` from the checkout. This release is source-distributed. No package ID, Dev Hub or Nebula installation is required to use the code. Keep the helper classes in your deployment path anywhere your tests reference them.
+
+```sh
+sf project deploy start --target-org my-dev --source-dir packages/apex --test-level RunSpecifiedTests --tests SfCheckTest --wait 15
+```
+
+```java
+SfCheck.decimalValue(total).because('partner price in USD').isEqualTo(90);
+SfCheck.that(buyer).hasField(Account.Name, 'Summit');
+SfCheck.strings(events).containsExactly(new List<String>{'QUOTE_PREVIEWED', 'flush'});
+```
+
+Use [the Apex guide](docs/apex.md) for failure grouping, typed rows, exception checks and governor budgets. The library uses API 64.0. The Relay example uses API 67.0.
+
+## Jest in five minutes
+
+In a Salesforce project that already runs sfdx-lwc-jest, install the [companion](packages/lwc-jest/README.md).
+
+```sh
+npm install --save-dev @evan-hyer/lwc-jest
+```
+
+To run this repo's examples, use Node 22 and the checked-in lockfile. No org credentials are needed.
+
+```sh
+npm ci
+npm test
+npm run consumer -- 7.9.0
+npm run consumer -- 8.0.2
+```
+
+The consumer command packs the library and installs it into a fresh temporary project. Append `--published` to use the corresponding npm release. The [wire example](examples/main/default/lwc/creditWire/__tests__/creditWire.test.js) covers LDS, Apex configuration, error recovery, accessibility and listener cleanup.
+
+## Break one rule
+
+In a disposable checkout change `minutes >= 240` to `minutes > 240` in [RelayController](examples/main/default/classes/RelayController.cls). Run the dry run again. Three cases should fail together. The first two lines identify the affected decision and amount.
+
+```text
+four-hours.reason expected extended, received standard
+four-hours.creditCents expected 1250, received 500
+```
+
+Restore the threshold and rerun. The mocked UI tests stay green during this mutation because the Apex calculation is outside their scope.
+
+## Agent skills
+
+Copy either complete folder from [.agents/skills](.agents/skills) to your project’s .agents/skills directory. Try `$test-salesforce-apex verify a zero freight rate is cached per zone` or `$test-salesforce-lwc test a double-click while the first quote is pending`.
+
+MIT licensed. This community project draws on [Relay](https://github.com/evan-hyer/salesforce-tests-as-data), [Summit Supply](https://github.com/evan-hyer/salesforce-patterns), [LWC Recipes](https://github.com/trailheadapps/lwc-recipes) and [Nebula Logger](https://github.com/jongpie/NebulaLogger).

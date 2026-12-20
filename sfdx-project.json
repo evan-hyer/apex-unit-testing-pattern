@@ -1,0 +1,16 @@
+{
+  "name": "apex-unit-testing-pattern",
+  "namespace": "",
+  "sourceApiVersion": "64.0",
+  "packageDirectories": [
+    {
+      "path": "packages/apex",
+      "default": true,
+      "package": "SfCheck",
+      "versionName": "Named cases and fluent assertions",
+      "versionNumber": "0.1.0.NEXT",
+      "definitionFile": "config/project-scratch-def.json"
+    },
+    { "path": "examples" }
+  ]
+}

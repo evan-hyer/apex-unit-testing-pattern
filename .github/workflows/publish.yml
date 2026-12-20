@@ -1,0 +1,70 @@
+name: Test and publish LWC companion
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: ['7.9.0', '8.0.2']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm run consumer -- ${{ matrix.runner }}
+
+  publish:
+    needs: test
+    if: github.repository == 'evan-hyer/apex-unit-testing-pattern' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: npm-release
+    concurrency: npm-release
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: packages/lwc-jest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Check package identity and registry version
+        id: release
+        run: |
+          node <<'NODE'
+          const { name, version } = require('./package.json');
+          if (name !== '@evan-hyer/lwc-jest' || !/^\d+\.\d+\.\d+$/.test(version)) {
+            throw Error('Expected the LWC companion and a stable version');
+          }
+          (async () => {
+            const response = await fetch('https://registry.npmjs.org/' + name + '/latest');
+            if (!response.ok) throw Error('Registry HTTP ' + response.status);
+            const latest = (await response.json()).version;
+            const current = latest.split('.').map(Number);
+            const next = version.split('.').map(Number);
+            const index = next.findIndex((n,i) => n !== current[i]);
+            if (index >= 0 && next[index] < current[index]) throw Error('Refusing an older release');
+            console.log({ latest, version });
+            require('node:fs').appendFileSync(process.env.GITHUB_OUTPUT, 'publish=' + (index >= 0) + '\n');
+          })();
+          NODE
+      - name: Publish with npm trusted publishing
+        if: steps.release.outputs.publish == 'true'
+        run: |
+          npm --version
+          npm publish --provenance --access public --ignore-scripts

@@ -1,0 +1,54 @@
+@IsTest
+private class SfCheckTest {
+    private class Reject implements SfCheck.Action {
+        public void run() { throw new IllegalArgumentException('bad quantity'); }
+    }
+    private class Compare implements SfCheck.Checks {
+        public void verify(SfCheck.Report report) {
+            report.compare('four-hours.reason', 'extended', 'standard');
+            report.compare('four-hours.creditCents', 1250, 500);
+        }
+    }
+    @IsTest static void fluentChecksArePure() {
+        SfCheck.Budget cost = new SfCheck.Budget();
+        SfCheck.that(true).because('enabled').isNotNull().isEqualTo(true);
+        SfCheck.that(null).isNull();
+        SfCheck.that(new Account(Name='Example')).hasField(Account.Name, 'Example');
+        SfCheck.decimalValue(12.35).because('rounding').isEqualTo(12.35).isWithin(0.01,12.34);
+        SfCheck.strings(new List<String>{'a','a','b'}).equivalentTo(new List<String>{'a','b','a'})
+            .containsExactly(new List<String>{'a','a','b'});
+        Assert.areEqual('bad quantity', SfCheck.throwsType(IllegalArgumentException.class, new Reject()).getMessage());
+        cost.atMost(0,0,0);
+    }
+    @IsTest static void reportsBothFields() {
+        String failure;
+        try { SfCheck.together(new Compare()); }
+        catch (SfCheck.CheckException e) { failure = e.getMessage(); }
+        Assert.isNotNull(failure);
+        Assert.isTrue(failure.contains('four-hours.reason') && failure.contains('four-hours.creditCents'));
+    }
+    @IsTest static void detectsExtraEventsAndDuplicateCounts() {
+        String failure;
+        try { SfCheck.strings(new List<String>{'flush','flush'}).containsExactly(new List<String>{'flush'}); }
+        catch (SfCheck.CheckException e) { failure = e.getMessage(); }
+        Assert.isTrue(failure.contains('Extra index 1'));
+        Boolean rejected = false;
+        try { SfCheck.strings(new List<String>{'a','a','b'}).equivalentTo(new List<String>{'a','b','b'}); }
+        catch (SfCheck.CheckException e) { rejected = true; }
+        Assert.isTrue(rejected);
+    }
+    @IsTest static void masksSensitiveValues() {
+        String failure;
+        try { SfCheck.that('hidden').mask().isEqualTo('secret'); }
+        catch (SfCheck.CheckException e) { failure = e.getMessage(); }
+        Assert.isTrue(failure.contains('masked') && !failure.contains('hidden') && !failure.contains('secret'));
+    }
+    @IsTest static void rejectsBadCasesBeforeExecution() {
+        for (String invalid : new List<String>{'','bad','a,1,true\na,2,false','a,1,TRUE','a,01,true','a,1,true,','"a",1,false','a,2147483648,false'}) {
+            Boolean rejected = false;
+            try { SfCases.parse('case,n,b\n' + invalid,'case,n,b',new Set<String>{'n'},new Set<String>{'b'}); }
+            catch (SfCases.InvalidTableException e) { rejected = true; }
+            Assert.isTrue(rejected, invalid);
+        }
+    }
+}

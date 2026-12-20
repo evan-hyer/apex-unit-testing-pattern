@@ -1,0 +1,14 @@
+{
+  "name": "sfcheck-examples",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.cjs && sfdx-lwc-jest -- --runInBand",
+    "test:lwc": "sfdx-lwc-jest -- --runInBand",
+    "consumer": "node scripts/consumer.cjs"
+  },
+  "devDependencies": {
+    "@evan-hyer/lwc-jest": "file:packages/lwc-jest",
+    "@sa11y/jest": "8.4.0",
+    "@salesforce/sfdx-lwc-jest": "8.0.2"
+  }
+}
