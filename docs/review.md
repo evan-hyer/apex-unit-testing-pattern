@@ -26,4 +26,6 @@ Salesforce Code Analyzer's recommended PMD and ESLint rules reported 15 moderate
 
 Four moderate findings concern Node imports and wire adapters in Jest-only code. Seven concern tests using custom assertions. The other four concern CSV parser complexity, parameter count and the Boolean input in Relay's public example. The low findings concern ApexDoc and runAs suggestions. No blanket rule suppressions were added. Narrow parsing assumptions and the absence of a permissions matrix are real limits. Add user-context tests when extending these examples to protected data.
 
-The checks do not demonstrate a production deployment, scratch-org package upgrade, browser end-to-end behavior or a production Platform Cache partition. The Apex release is source only. See [fixture costs](fixtures.md) and [release prerequisites](releases.md).
+The first unlocked package passed a clean scratch-org install. All 12 Apex tests passed with the examples deployed separately. A Trailhead check-only deployment of the source passed the same 12 tests.
+
+The checks do not demonstrate a production deployment, scratch-org package upgrade, browser end-to-end behavior or a production Platform Cache partition. See [fixture costs](fixtures.md) and [release procedure](releases.md).

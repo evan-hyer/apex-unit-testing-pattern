@@ -4,12 +4,26 @@ Test one Salesforce decision from both sides. A single [table of 14 service cred
 
 | Choose a library | Install | Example |
 | --- | --- | --- |
-| [SfCheck](packages/apex) | Deploy test-only Apex source | [Compare multiple fields per case](examples/main/default/classes/RelayContractTest.cls) |
+| [SfCheck](packages/apex) | Unlocked package or test-only Apex source | [Compare multiple fields per case](examples/main/default/classes/RelayContractTest.cls) |
 | [@evan-hyer/lwc-jest](https://www.npmjs.com/package/@evan-hyer/lwc-jest) | npm dev dependency alongside Salesforce's Jest runner | [Watch a stale response get discarded](examples/main/default/lwc/relayCredit/__tests__/relayCredit.test.js) |
 
 [Summit Supply testing lab](https://github.com/evan-hyer/salesforce-patterns/blob/main/docs/testing.md) · [Fixtures and caching](docs/fixtures.md) · [Research and tradeoffs](docs/design.md) · [Review and validation](docs/review.md) · [Releases](docs/releases.md)
 
 ## Install SfCheck for Apex
+
+Choose one installation method per org. Install SfCheck wherever you deploy tests that depend on it.
+
+### Unlocked package
+
+Install [SfCheck 0.1.2](https://github.com/evan-hyer/apex-unit-testing-pattern/releases/tag/sfcheck-v0.1.2) in a [Developer Edition org](https://login.salesforce.com/packaging/installPackage.apexp?p0=04tak0000013SOzAAM) or [sandbox](https://test.salesforce.com/packaging/installPackage.apexp?p0=04tak0000013SOzAAM). With the Salesforce CLI, replace `my-dev` with your authorized org alias.
+
+```sh
+sf package install -p 04tak0000013SOzAAM -o my-dev -r -w 10
+```
+
+Find newer install IDs in [GitHub Releases](https://github.com/evan-hyer/apex-unit-testing-pattern/releases). The package includes only `SfCheck`, `SfCases` and `SfCheckTest`.
+
+### Source deployment
 
 [![Deploy to Salesforce](https://img.shields.io/badge/Deploy%20to-Salesforce-%2300a1e0?style=for-the-badge&logo=appveyor)](https://githubsfdeploy.herokuapp.com?owner=evan-hyer&repo=apex-unit-testing-pattern&ref=apex-v0.1.1)
 
@@ -21,11 +35,11 @@ To use the Salesforce CLI directly, [download the source ZIP](https://github.com
 sf project deploy start -d packages/apex -o my-dev -l RunSpecifiedTests -t SfCheckTest -w 15
 ```
 
-Both options deploy source. SfCheck has no unlocked package version ID yet. Include these classes wherever you deploy tests that depend on them.
+The 0.1.1 source release contains the same Apex classes as the first unlocked package.
 
 ## Apex in five minutes
 
-Clone this repository and set `my-dev` to the alias of an authorized development org. Validate without retaining any changes.
+Clone this repository and set `my-dev` to the alias of an authorized development org. If you installed the package, omit `--source-dir packages/apex` from this check. The dry run leaves no changes behind.
 
 ```sh
 sf project deploy start --dry-run --target-org my-dev --source-dir packages/apex --source-dir examples --test-level RunSpecifiedTests --tests SfCheckTest --tests RelayContractTest --tests RenewalFixtureTest --tests CacheContractTest --wait 15
