@@ -8,9 +8,10 @@
       "default": true,
       "package": "SfCheck",
       "versionName": "Named cases and fluent assertions",
-      "versionNumber": "0.1.0.NEXT",
+      "versionNumber": "0.1.2.NEXT",
       "definitionFile": "config/project-scratch-def.json"
     },
     { "path": "examples" }
-  ]
+  ],
+  "packageAliases": { "SfCheck": "0Hoak0000008J3tCAE" }
 }

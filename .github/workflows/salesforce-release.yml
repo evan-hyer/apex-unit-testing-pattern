@@ -1,0 +1,94 @@
+name: Release SfCheck
+on:
+  push:
+    branches: [main]
+    paths: [sfdx-project.json]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sfcheck-release
+  cancel-in-progress: false
+
+jobs:
+  package:
+    if: github.repository == 'evan-hyer/apex-unit-testing-pattern' && github.ref == 'refs/heads/main'
+    environment: salesforce-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 85
+    outputs:
+      version: ${{ steps.build.outputs.version }}
+      install: ${{ steps.build.outputs.install }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm install -g @salesforce/cli@2.162.7 --no-audit --no-fund
+      - name: Verify the release Dev Hub
+        env:
+          AUTH_URL: ${{ secrets.SF_DEVHUB_AUTH_URL }}
+          HUB_ID: ${{ vars.SF_DEVHUB_ID }}
+        run: |
+          set -eo pipefail
+          printf '%s' "$AUTH_URL" | sf org login sfdx-url --sfdx-url-stdin -a packaging --json >/dev/null
+          sf org display -o packaging --json | jq -e --arg hub "$HUB_ID" '.result.id == $hub and ($hub | length == 18)'
+      - name: Select or build a validated version
+        id: build
+        run: bash scripts/sfcheck-version.sh
+      - name: Create disposable consumer
+        if: steps.build.outputs.test == 'true'
+        id: scratch
+        run: sf org create scratch -v packaging -f config/project-scratch-def.json -a consumer -y 1 -w 10
+      - name: Install and run library and consumer tests
+        if: steps.build.outputs.test == 'true'
+        env:
+          INSTALL: ${{ steps.build.outputs.install }}
+          PREVIOUS: ${{ steps.build.outputs.previous }}
+        run: |
+          if [[ -n "$PREVIOUS" ]]; then
+            sf package install -p "$PREVIOUS" -o consumer -r -w 15 --publish-wait 10
+          fi
+          sf package install -p "$INSTALL" -o consumer -r -w 15 --publish-wait 10
+          sf project deploy start -o consumer -d examples -l RunSpecifiedTests -t SfCheckTest -t RelayContractTest -t RenewalFixtureTest -t CacheContractTest -w 15 --json > tests.json || { jq '.result.details.runTestResult.failures, .result.details.componentFailures, .message' tests.json; exit 1; }
+          jq -e '.result.numberTestsCompleted >= 12 and .result.numberTestErrors == 0' tests.json
+      - name: Promote the tested version
+        if: steps.build.outputs.test == 'true'
+        env:
+          INSTALL: ${{ steps.build.outputs.install }}
+        run: sf package version promote -p "$INSTALL" -v packaging -n
+      - name: Delete disposable consumer
+        if: always() && steps.scratch.outcome == 'success'
+        run: sf org delete scratch -o consumer -p
+
+  release:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish the installation instructions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.package.outputs.version }}
+          INSTALL: ${{ needs.package.outputs.install }}
+        run: |
+          tag="sfcheck-v$VERSION"
+          if gh release view "$tag" >/dev/null 2>&1; then exit 0; fi
+          gh release create "$tag" --target "$GITHUB_SHA" --title "SfCheck $VERSION" --notes-file - <<EOF
+          Install this unlocked package in an authorized development org or sandbox.
+
+          \`\`\`sh
+          sf package install -p $INSTALL -o my-dev -r -w 10
+          \`\`\`
+
+          [Production or Developer Edition](https://login.salesforce.com/packaging/installPackage.apexp?p0=$INSTALL) · [Sandbox](https://test.salesforce.com/packaging/installPackage.apexp?p0=$INSTALL)
+
+          [Apex guide](https://github.com/$GH_REPO/blob/$GITHUB_SHA/docs/apex.md)
+          EOF
