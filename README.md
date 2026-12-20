@@ -9,6 +9,20 @@ Test one Salesforce decision from both sides. A single [table of 14 service cred
 
 [Summit Supply testing lab](https://github.com/evan-hyer/salesforce-patterns/blob/main/docs/testing.md) · [Fixtures and caching](docs/fixtures.md) · [Research and tradeoffs](docs/design.md) · [Review and validation](docs/review.md) · [Releases](docs/releases.md)
 
+## Install SfCheck for Apex
+
+[![Deploy to Salesforce](https://img.shields.io/badge/Deploy%20to-Salesforce-%2300a1e0?style=for-the-badge&logo=appveyor)](https://githubsfdeploy.herokuapp.com?owner=evan-hyer&repo=apex-unit-testing-pattern&ref=apex-v0.1.1)
+
+The button opens the third-party [GitHub Salesforce Deploy Tool](https://github.com/afawcett/githubsfdeploy) at [SfCheck 0.1.1](https://github.com/evan-hyer/apex-unit-testing-pattern/releases/tag/apex-v0.1.1). Choose a development org or sandbox. Before deploying, check that the preview lists only `SfCheck`, `SfCases` and `SfCheckTest`.
+
+To use the Salesforce CLI directly, [download the source ZIP](https://github.com/evan-hyer/apex-unit-testing-pattern/releases/download/apex-v0.1.1/SfCheck-0.1.1.zip), extract it and run this command from the extracted directory. Replace `my-dev` with your authorized org alias.
+
+```sh
+sf project deploy start -d packages/apex -o my-dev -l RunSpecifiedTests -t SfCheckTest -w 15
+```
+
+Both options deploy source. SfCheck has no unlocked package version ID yet. Include these classes wherever you deploy tests that depend on them.
+
 ## Apex in five minutes
 
 Clone this repository and set `my-dev` to the alias of an authorized development org. Validate without retaining any changes.
@@ -17,11 +31,7 @@ Clone this repository and set `my-dev` to the alias of an authorized development
 sf project deploy start --dry-run --target-org my-dev --source-dir packages/apex --source-dir examples --test-level RunSpecifiedTests --tests SfCheckTest --tests RelayContractTest --tests RenewalFixtureTest --tests CacheContractTest --wait 15
 ```
 
-For the library alone, deploy only `packages/apex` from the checkout. This release is source-distributed. No package ID, Dev Hub or Nebula installation is required to use the code. Keep the helper classes in your deployment path anywhere your tests reference them.
-
-```sh
-sf project deploy start --target-org my-dev --source-dir packages/apex --test-level RunSpecifiedTests --tests SfCheckTest --wait 15
-```
+After [installing SfCheck](#install-sfcheck-for-apex), use these checks inside an Apex test.
 
 ```java
 SfCheck.decimalValue(total).because('partner price in USD').isEqualTo(90);
