@@ -9,7 +9,9 @@ export default class CreditWire extends LightningElement {
     account;
     @wire(calculate, { feeCents: 5000, minutes: '$minutes', planned: false })
     credit;
-    get name() { return this.account.data?.fields.Name.value || 'Guest'; }
+    get name() {
+        return this.account.data?.fields.Name.value || 'Guest';
+    }
     get message() {
         if (this.credit.error) return 'Unavailable';
         return this.credit.data ? this.credit.data.creditCents + ' cents' : 'Waiting';

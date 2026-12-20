@@ -9,7 +9,30 @@ permissions:
   contents: read
 
 jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: |
+          npm pack ./packages/lwc-jest --ignore-scripts
+          mv evan-hyer-lwc-jest-*.tgz companion.tgz
+          sha256sum companion.tgz > companion.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: companion
+          path: |
+            companion.tgz
+            companion.sha256
+          if-no-files-found: error
+          retention-days: 7
+
   test:
+    needs: pack
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -22,7 +45,11 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - run: npm run consumer -- ${{ matrix.runner }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: companion
+      - run: sha256sum --check companion.sha256
+      - run: npm run consumer -- ${{ matrix.runner }} --artifact
 
   publish:
     needs: test
@@ -43,11 +70,19 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: companion
+          path: packages/lwc-jest
       - name: Check package identity and registry version
         id: release
         run: |
+          sha256sum --check companion.sha256
+          tar -xOf companion.tgz package/package.json > packed.json
           node <<'NODE'
           const { name, version } = require('./package.json');
+          const packed = require('./packed.json');
+          if (packed.name !== name || packed.version !== version) throw Error('Unexpected artifact');
           if (name !== '@evan-hyer/lwc-jest' || !/^\d+\.\d+\.\d+$/.test(version)) {
             throw Error('Expected the LWC companion and a stable version');
           }
@@ -67,4 +102,4 @@ jobs:
         if: steps.release.outputs.publish == 'true'
         run: |
           npm --version
-          npm publish --provenance --access public --ignore-scripts
+          npm publish ./companion.tgz --provenance --access public --ignore-scripts
