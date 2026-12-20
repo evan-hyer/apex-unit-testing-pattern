@@ -1,6 +1,6 @@
 {
   "name": "@evan-hyer/lwc-jest",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Isolated Salesforce LWC fixtures, named case tables, event and wire assertions for Jest",
   "repository": {
     "type": "git",

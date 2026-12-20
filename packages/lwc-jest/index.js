@@ -70,7 +70,8 @@ function cases(csv, header, numbers = [], flags = []) {
     const [first, ...lines] = csv.replace(/\r\n/g, '\n').replace(/\n+$/, '').split('\n');
     const keys = header.split(',');
     if (first !== header || !lines.length || keys[0] !== 'case' ||
-        keys.some(k => !k.trim()) || new Set(keys).size !== keys.length ||
+        keys.some(k => !k.trim() || k !== k.trim()) || new Set(keys).size !== keys.length ||
+        numbers.includes('case') || flags.includes('case') ||
         [...numbers, ...flags].some(k => !keys.includes(k))) throw new Error('Invalid schema or no data');
     const seen = new Set();
     return lines.map((line, i) => {

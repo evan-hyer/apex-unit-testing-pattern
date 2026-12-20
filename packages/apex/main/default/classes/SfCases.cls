@@ -26,7 +26,8 @@ public class SfCases {
         Set<String> names = new Set<String>(columns);
         Set<String> overlap = numbers.clone();
         overlap.retainAll(flags);
-        if (!overlap.isEmpty() || !columns[0].equals('case') || names.size() != columns.size() || header.endsWith(',') ||
+        if (!overlap.isEmpty() || numbers.contains('case') || flags.contains('case') ||
+            !columns[0].equals('case') || names.size() != columns.size() || header.endsWith(',') ||
             !names.containsAll(numbers) || !names.containsAll(flags)) throw new InvalidTableException('Invalid schema');
         Set<String> seen = new Set<String>();
         List<Row> rows = new List<Row>();
@@ -37,7 +38,7 @@ public class SfCases {
             Map<String, String> values = new Map<String, String>();
             for (Integer j = 0; j < columns.size(); j++) {
                 String key = columns[j], value = cells[j];
-                if (String.isBlank(key) || String.isBlank(value) || !value.equals(value.trim()) ||
+                if (String.isBlank(key) || !key.equals(key.trim()) || String.isBlank(value) || !value.equals(value.trim()) ||
                     (flags.contains(key) && !new Set<String>{'true','false'}.contains(value)))
                     throw new InvalidTableException('Invalid ' + key + ' at line ' + (i + 1));
                 if (numbers.contains(key)) {

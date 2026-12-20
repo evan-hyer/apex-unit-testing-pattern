@@ -16,6 +16,12 @@ test('isolates mutable nested fixtures', () => {
     make().lines[0].cents = 0;
     assert.equal(make().lines[0].cents, 10000);
 });
+test('preserves string IDs and rejects padded column names', () => {
+    assert.equal(parse('case,n,b\n001,1,false')[0].case, '001');
+    assert.throws(() => cases('case,n\n1,2', 'case,n', ['case']), /schema/);
+    assert.throws(() => cases('case,n\nfalse,2', 'case,n', [], ['case']), /schema/);
+    assert.throws(() => cases('case, n\nx,2', 'case, n'), /schema/);
+});
 test('bounds microtask waits and preserves the last failure', async () => {
     let calls = 0;
     await assert.rejects(waitFor(() => {throw Error('turn ' + ++calls);},3), /turn 3/);

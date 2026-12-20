@@ -44,6 +44,12 @@ private class SfCheckTest {
         Assert.isTrue(failure.contains('masked') && !failure.contains('hidden') && !failure.contains('secret'));
     }
     @IsTest static void rejectsBadCasesBeforeExecution() {
+        SfCases.Row row = SfCases.parse('case,n\n001,1','case,n',new Set<String>{'n'},new Set<String>())[0];
+        Assert.areEqual('001', row.label);
+        Boolean invalidId = false;
+        try { SfCases.parse('case,n\n1,1','case,n',new Set<String>{'case'},new Set<String>()); }
+        catch (SfCases.InvalidTableException e) { invalidId = true; }
+        Assert.isTrue(invalidId);
         for (String invalid : new List<String>{'','bad','a,1,true\na,2,false','a,1,TRUE','a,01,true','a,1,true,','"a",1,false','a,2147483648,false'}) {
             Boolean rejected = false;
             try { SfCases.parse('case,n,b\n' + invalid,'case,n,b',new Set<String>{'n'},new Set<String>{'b'}); }
