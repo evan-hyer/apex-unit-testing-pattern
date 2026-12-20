@@ -4,7 +4,7 @@
 
 Use a stable semantic version in packages/lwc-jest/package.json. Update the root lockfile, run npm test and the two consumer commands, and merge the change into main. The [workflow](../.github/workflows/publish.yml) tests both supported Salesforce Jest versions. Only the main branch in the owner repository can enter the npm-release environment. A version greater than the registry's latest publishes through npm trusted publishing with provenance. An unchanged version skips publishing. Pull requests only run tests.
 
-Verify the released version with npm view and run the consumer checks with --published. If a bad version ships, publish a corrected higher version. Keep release credentials out of the repo. See [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/).
+The pack job produces one tarball and its SHA-256 digest. Both compatibility jobs and the publish job download that artifact and verify its digest. Only the publish job receives OIDC permission. Registry propagation can lag the successful workflow. Verify the released version with npm view and run the consumer checks with --published. If a bad version ships, publish a corrected higher version. Keep release credentials out of the repo. See [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/).
 
 ## Apex source preview
 

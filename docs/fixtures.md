@@ -15,11 +15,11 @@ A disposable validation compared four methods that each created a parent and two
 | --- | ---: | ---: |
 | Explicit insert statements across four methods including setup | 8 | 2 |
 | DML statements per measured method | 2 | 0 |
-| SOQL per measured method | 1 | 1 |
+| Top-level SOQL per measured method | 1 | 1 |
 | CPU in ms across four observations | 20, 13, 15, 15 | 9, 7, 6, 6 |
 | Heap delta in bytes at observation | 246 | 245 |
 
-CPU and heap columns exclude the one-time setup phase. Heap delta is not peak memory. Treat this as one small org-specific sample. The reliable savings here are six explicit insert statements. Measure total suite time in your own org with its automation before predicting latency.
+The parent query includes a child relationship subquery. The example budgets these separately with getQueries and getAggregateQueries. CPU and heap observations exclude the one-time setup phase. Heap delta is not peak memory. Treat this as one small org-specific sample. The reliable savings here are six explicit insert statements. Measure total suite time in your own org with its automation before predicting latency.
 
 ## Cache the right thing
 

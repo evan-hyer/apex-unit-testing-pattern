@@ -18,4 +18,4 @@ All rows in one method share limits and produce one Salesforce result. If rows n
 
 Implement SfCheck.Action and call SfCheck.throwsType(ExpectedException.class, action) to check the exact type and inspect the returned exception. Native assertion failures remain fatal. Never suppress unexpected exceptions.
 
-Take a new SfCheck.Budget immediately before the synchronous action, within the same limits context. Call atMost(maxQueries, maxDmlStatements, maxCallouts) afterward. A budget cannot observe child transactions. Check their durable effects after stopTest.
+Take a new SfCheck.Budget immediately before the synchronous action, within the same limits context. Call atMost(maxQueries, maxDmlStatements, maxCallouts) afterward. The first argument counts top-level SOQL. Chain atMostChildQueries(maxQueries) for child relationship subqueries. A budget cannot observe child transactions. Check their durable effects after stopTest.

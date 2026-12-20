@@ -7,7 +7,7 @@ Test one Salesforce decision from both sides. A single [table of 14 service cred
 | [SfCheck](packages/apex) | Deploy test-only Apex source | [Compare multiple fields per case](examples/main/default/classes/RelayContractTest.cls) |
 | [@evan-hyer/lwc-jest](https://www.npmjs.com/package/@evan-hyer/lwc-jest) | npm dev dependency alongside Salesforce's Jest runner | [Watch a stale response get discarded](examples/main/default/lwc/relayCredit/__tests__/relayCredit.test.js) |
 
-[Summit Supply testing lab](https://github.com/evan-hyer/salesforce-patterns/blob/main/docs/testing.md) · [Fixtures and caching](docs/fixtures.md) · [Research and tradeoffs](docs/design.md) · [Releases](docs/releases.md)
+[Summit Supply testing lab](https://github.com/evan-hyer/salesforce-patterns/blob/main/docs/testing.md) · [Fixtures and caching](docs/fixtures.md) · [Research and tradeoffs](docs/design.md) · [Review and validation](docs/review.md) · [Releases](docs/releases.md)
 
 ## Apex in five minutes
 
