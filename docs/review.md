@@ -30,4 +30,18 @@ The first unlocked package passed a clean scratch-org install. All 12 Apex tests
 
 [SfCheck 0.2 validation](https://github.com/evan-hyer/apex-unit-testing-pattern/actions/runs/50833697436) upgraded 0.1.2 in a scratch org, ran 28 Apex tests and reran only `RelayCasesTest.test_four_hours`. A Trailhead check-only deployment passed all 28. Changing `>= 240` to `> 240` in a disposable copy failed exactly three of 14 generated tests (`test_four_hours`, `test_exact_cap`, `test_above_cap`). The grouped example exercises the same cases again.
 
+## 0.2.1 review follow-up
+
+The [review fixes](https://github.com/evan-hyer/apex-unit-testing-pattern/pull/2) address five findings. A Trailhead check-only deployment passed all 28 tests. Additional checks used disposable copies of the source.
+
+| Finding | Regression evidence |
+| --- | --- |
+| Fixed case count | A fifteenth row at minute 241 passed alongside the other 14 and the grouped test. The release compares the actual method names with the table. |
+| Unrelated handled errors | Replacing the validation message caused all four invalid-input cases and the grouped test to fail. |
+| Repeated reports | Two calls to finish on a 200-mismatch report must produce identical diagnostics with 190 omissions. |
+| Reserved identifiers | Generator tests cover both class arguments, mixed case and allowed contextual keywords. |
+| Over-budget behavior | Each of four check-only probes must fail for exactly one excess operation. The release checks the test names and assertion messages for SOQL, child queries, DML and mocked callouts. |
+
+The [release workflow](https://github.com/evan-hyer/apex-unit-testing-pattern/actions/runs/50839603053) keeps these intentional failures outside the package. A compilation error or unrelated test failure fails the workflow. Review expected values separately when a policy changes. Matching method names alone cannot verify business intent.
+
 The checks do not demonstrate a production deployment, browser end-to-end behavior or a production Platform Cache partition. See [fixture costs](fixtures.md) and [release procedure](releases.md).
