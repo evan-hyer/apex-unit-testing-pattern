@@ -1,4 +1,4 @@
-# SfCheck and LWC Jest helpers
+# SfCheck | Data-driven testing for Apex and LWC
 
 Test one Salesforce decision from both sides. A single [table of 14 service credits](examples/main/default/staticresources/RelayExamples.resource) drives a real Apex controller test and 14 named Jest cases. The Apex test checks the policy. Jest checks the request and what an agent sees after a mocked response.
 
@@ -8,6 +8,8 @@ Test one Salesforce decision from both sides. A single [table of 14 service cred
 | [@evan-hyer/lwc-jest](https://www.npmjs.com/package/@evan-hyer/lwc-jest) | npm dev dependency alongside Salesforce's Jest runner | [Watch a stale response get discarded](examples/main/default/lwc/relayCredit/__tests__/relayCredit.test.js) |
 
 [Summit Supply testing lab](https://github.com/evan-hyer/salesforce-patterns/blob/main/docs/testing.md) · [Fixtures and caching](docs/fixtures.md) · [Research and tradeoffs](docs/design.md) · [Review and validation](docs/review.md) · [Releases](docs/releases.md)
+
+[Run a single case](docs/independent-cases.md) with SfCheck 0.2. The optional generator turns the same 14 rows into 14 native Apex methods. Keep the grouped test when one resource query and a combined report are preferable.
 
 ## Install SfCheck for Apex
 
@@ -42,7 +44,7 @@ The 0.1.1 source release contains the same Apex classes as the first unlocked pa
 Clone this repository and set `my-dev` to the alias of an authorized development org. If you installed the package, omit `--source-dir packages/apex` from this check. The dry run leaves no changes behind.
 
 ```sh
-sf project deploy start --dry-run --target-org my-dev --source-dir packages/apex --source-dir examples --test-level RunSpecifiedTests --tests SfCheckTest --tests RelayContractTest --tests RenewalFixtureTest --tests CacheContractTest --wait 15
+sf project deploy start --dry-run --target-org my-dev --source-dir packages/apex --source-dir examples --test-level RunSpecifiedTests --tests SfCheckTest --tests RelayContractTest --tests RelayCasesTest --tests RenewalFixtureTest --tests CacheContractTest --wait 15
 ```
 
 After [installing SfCheck](#install-sfcheck-for-apex), use these checks inside an Apex test.
@@ -76,7 +78,7 @@ The consumer command packs the library and installs it into a fresh temporary pr
 
 ## Break one rule
 
-In a disposable checkout change `minutes >= 240` to `minutes > 240` in [RelayController](examples/main/default/classes/RelayController.cls). Run the dry run again. Three cases should fail together. The first two lines identify the affected decision and amount.
+In a disposable checkout change `minutes >= 240` to `minutes > 240` in [RelayController](examples/main/default/classes/RelayController.cls). Run the dry run again. The grouped method reports three cases together. The generated class reports the same three as separate failures. The first two lines identify the affected decision and amount.
 
 ```text
 four-hours.reason expected extended, received standard

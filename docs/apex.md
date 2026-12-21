@@ -12,6 +12,10 @@ The first header cell must be case. Use unique IDs, unquoted cells, no blank val
 
 For inline data, pass a List<SfCases.Row> with each row constructed from a Map<String,String> containing a case key. Validate custom inline input in the consumer. For a single grouped comparison, implement SfCheck.Checks and call SfCheck.together. See [SfCheckTest](../packages/apex/main/default/classes/SfCheckTest.cls).
 
+## Run a single case
+
+With SfCheck 0.2, call `SfCases.runOne(rows, caseId, scenario)` from a native test method. Follow [the generator guide](independent-cases.md) to create and check those methods from the table.
+
 ## Keep Salesforce execution explicit
 
 All rows in one method share limits and produce one Salesforce result. If rows need independent rollback, users or reruns, write separate no-argument @IsTest methods that call a shared helper. A new method gets its own transaction. Keep startTest, stopTest and runAs visible.

@@ -4,7 +4,9 @@
   "scripts": {
     "test": "node --test tests/*.test.cjs && sfdx-lwc-jest -- --runInBand",
     "test:lwc": "sfdx-lwc-jest -- --runInBand",
-    "consumer": "node scripts/consumer.cjs"
+    "consumer": "node scripts/consumer.cjs",
+    "cases:generate": "node scripts/sfcheck-generate.cjs examples/main/default/staticresources/RelayExamples.resource RelayContractTest examples/main/default/classes/RelayCasesTest.cls",
+    "cases:check": "node scripts/sfcheck-generate.cjs --check examples/main/default/staticresources/RelayExamples.resource RelayContractTest examples/main/default/classes/RelayCasesTest.cls"
   },
   "devDependencies": {
     "@evan-hyer/lwc-jest": "file:packages/lwc-jest",
