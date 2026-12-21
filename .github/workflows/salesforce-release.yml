@@ -61,9 +61,20 @@ jobs:
           fi
           sf package install -p "$INSTALL" -o consumer -r -w 15 --publish-wait 10
           sf project deploy start -o consumer -d examples -l RunSpecifiedTests -t SfCheckTest -t RelayContractTest -t RelayCasesTest -t RenewalFixtureTest -t CacheContractTest -w 15 --json > tests.json || { jq '.result.details.runTestResult.failures, .result.details.componentFailures, .message' tests.json; exit 1; }
-          jq -e '.result.numberTestsCompleted >= 28 and .result.numberTestErrors == 0' tests.json
-          sf apex run test -o consumer --tests RelayCasesTest.test_four_hours --synchronous --json > focused.json
-          jq -e '.result.tests | length == 1 and .[0].MethodName == "test_four_hours" and .[0].Outcome == "Pass"' focused.json
+          method=$(node scripts/check-apex-results.cjs suite tests.json)
+          sf apex run test -o consumer --tests "RelayCasesTest.$method" --synchronous --json > focused.json
+          jq -e --arg method "$method" '.result.tests | length == 1 and .[0].MethodName == $method and .[0].Outcome == "Pass"' focused.json
+      - name: Verify that each governor budget rejects excess usage
+        if: steps.build.outputs.test == 'true'
+        run: |
+          probe=examples/main/default/classes/SfBudgetProbe.cls
+          cp scripts/probes/SfBudgetProbe.cls.txt "$probe"
+          cp examples/main/default/classes/RelayContractTest.cls-meta.xml "$probe-meta.xml"
+          if sf project deploy start --dry-run -o consumer -d "$probe" -l RunSpecifiedTests -t SfBudgetProbe -w 10 --json > budget.json; then
+            echo "Expected all four over-budget tests to fail"
+            exit 1
+          fi
+          node scripts/check-apex-results.cjs budget budget.json
       - name: Promote the tested version
         if: steps.build.outputs.test == 'true'
         env:

@@ -1,0 +1,39 @@
+// Intentional failures. Deploy check-only in the release workflow, never in a package.
+@IsTest
+private class SfBudgetProbe {
+    @IsTest
+    static void overQueries() {
+        SfCheck.Budget budget = new SfCheck.Budget();
+        Integer count = [SELECT COUNT() FROM Account];
+        budget.atMost(0, 0, 0);
+    }
+    @IsTest
+    static void overChildQueries() {
+        SfCheck.Budget budget = new SfCheck.Budget();
+        List<Account> accounts = [SELECT Id, (SELECT Id FROM Contacts) FROM Account LIMIT 1];
+        budget.atMostChildQueries(0);
+    }
+    @IsTest
+    static void overWrites() {
+        SfCheck.Budget budget = new SfCheck.Budget();
+        Savepoint checkpoint = Database.setSavepoint();
+        budget.atMost(0, 0, 0);
+    }
+    private class Reply implements HttpCalloutMock {
+        public HttpResponse respond(HttpRequest request) {
+            HttpResponse response = new HttpResponse();
+            response.setStatusCode(200);
+            return response;
+        }
+    }
+    @IsTest
+    static void overCalls() {
+        Test.setMock(HttpCalloutMock.class, new Reply());
+        HttpRequest request = new HttpRequest();
+        request.setEndpoint('https://example.invalid');
+        request.setMethod('GET');
+        SfCheck.Budget budget = new SfCheck.Budget();
+        new Http().send(request);
+        budget.atMost(0, 0, 0);
+    }
+}

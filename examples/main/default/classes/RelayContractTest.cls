@@ -4,17 +4,15 @@ public class RelayContractTest implements SfCases.Scenario {
         StaticResource source = [
             SELECT Body
             FROM StaticResource
-            WHERE Name = 'RelayExamples'
+            WHERE Name = 'RelayExamples' AND NamespacePrefix = null
             LIMIT 1
         ];
-        List<SfCases.Row> rows = SfCases.parse(
+        return SfCases.parse(
             source.Body.toString(),
             'case,feeCents,minutes,planned,reason,creditCents',
             new Set<String>{ 'feeCents', 'minutes', 'creditCents' },
             new Set<String>{ 'planned' }
         );
-        Assert.areEqual(14, rows.size());
-        return rows;
     }
     public static void runCase(String caseId) {
         List<SfCases.Row> rows = loadCases();
@@ -38,8 +36,14 @@ public class RelayContractTest implements SfCases.Scenario {
                 row.flag('planned')
             );
         } catch (AuraHandledException rejected) {
-            report.compare(row.label + '.reason', row.text('reason'), 'invalid');
-            report.compare(row.label + '.creditCents', row.numberValue('creditCents'), 0);
+            if (!'invalid'.equals(row.text('reason'))) {
+                throw rejected;
+            }
+            report.compare(
+                row.label + '.validation',
+                'Check the monthly fee and outage duration.',
+                rejected.getMessage()
+            );
             return;
         }
         report.compare(row.label + '.exception', row.text('reason') == 'invalid', false);

@@ -47,12 +47,20 @@ private class SfCheckTest {
             report.compare('row-' + i, i, i + 1);
         }
         Assert.areEqual(200, report.size());
+        String original;
         try {
             report.finish();
             Assert.fail('Mismatches must fail the batch');
         } catch (SfCheck.CheckException e) {
+            original = e.getMessage();
             Assert.isTrue(e.getMessage().contains('Omitted 190'));
             Assert.isFalse(e.getMessage().contains('row-10 '));
+        }
+        try {
+            report.finish();
+            Assert.fail('Repeated checks must still fail');
+        } catch (SfCheck.CheckException e) {
+            Assert.areEqual(original, e.getMessage(), 'Reporting must not mutate the failure list');
         }
         cost.atMost(0, 0, 0).atMostChildQueries(0);
     }

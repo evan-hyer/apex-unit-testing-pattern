@@ -8,7 +8,7 @@
       "default": true,
       "package": "SfCheck",
       "versionName": "Independently runnable Apex cases",
-      "versionNumber": "0.2.0.NEXT",
+      "versionNumber": "0.2.1.NEXT",
       "definitionFile": "config/project-scratch-def.json"
     },
     { "path": "examples" }
