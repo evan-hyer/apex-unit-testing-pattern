@@ -2,7 +2,11 @@ public with sharing class RelayController {
     @AuraEnabled(cacheable=true)
     public static RelayQuote calculate(Integer feeCents, Integer minutes, Boolean planned) {
         if (!inRange(feeCents, 1, 100000) || !inRange(minutes, 0, 44640) || planned == null) {
-            throw new AuraHandledException('Check the monthly fee and outage duration.');
+            String message = 'Check the monthly fee and outage duration.';
+            AuraHandledException rejection = new AuraHandledException(message);
+            // Expose the same safe validation message to Apex and the Lightning client.
+            rejection.setMessage(message);
+            throw rejection;
         }
         if (planned) {
             return new RelayQuote('maintenance', 0);

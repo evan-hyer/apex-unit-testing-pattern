@@ -27,7 +27,7 @@ node scripts/sfcheck-generate.cjs cases.resource MyScenario force-app/main/defau
 node scripts/sfcheck-generate.cjs --check cases.resource MyScenario force-app/main/default/classes/MyCasesTest.cls
 ```
 
-Use the same resource for generation and Apex. The first column must be `case`. Generated IDs support 1–35 ASCII letters or digits with single hyphens or underscores between groups. For example, `four-hours` becomes `test_four_hours`. The generator rejects names that collide under Apex case folding or separator normalization. Leading zeros survive. Use grouped mode for unrestricted labels.
+Use the same resource for generation and Apex. The first column must be `case`. Generated IDs support 1–35 ASCII letters or digits with single hyphens or underscores between groups. For example, `four-hours` becomes `test_four_hours`. The generator rejects names that collide under Apex case folding or separator normalization. Leading zeros survive. Use grouped mode for unrestricted labels. Starting in 0.2.1 both class names are checked against [Apex reserved words](https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-reserved-words.html).
 
 Only IDs appear in generated methods. Editing an expected amount requires updating the resource alone. Adding, renaming or removing a case requires regeneration. The check command exits unsuccessfully on drift and writes nothing. The generator checks table shape. The scenario's Apex parser checks typed values across the entire table, so a malformed sibling can prevent a focused run.
 

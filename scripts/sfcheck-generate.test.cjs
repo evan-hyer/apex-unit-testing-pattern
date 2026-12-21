@@ -5,6 +5,14 @@ const path = require('node:path');
 const os = require('node:os');
 const { render, generate } = require('./sfcheck-generate.cjs');
 
+test('rejects reserved class names regardless of case but allows contextual keywords', () => {
+    for (const name of ['class', 'PUBLIC', 'sObject', 'TrIgGeR', 'while']) {
+        assert.throws(() => render('case\na', name, 'QuotesTest'), /Reserved/);
+        assert.throws(() => render('case\na', 'Pricing', name), /Reserved/);
+    }
+    assert.match(render('case\nclass', 'Before', 'After'), /test_class/);
+});
+
 test('names are stable across reordering and preserve original case IDs', () => {
     const output = render('case,value\r\n001,secret\r\nA-b,2\r\n', 'Pricing', 'QuotesTest');
     assert.match(output, /void test_001\(\)/);

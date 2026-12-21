@@ -194,11 +194,12 @@ public class SfCheck {
         }
         public void finish() {
             Assert.isTrue(checksMade > 0, 'No assertions executed');
-            if (mismatches > errors.size()) {
-                errors.add('Omitted ' + (mismatches - errors.size()));
-            }
             if (mismatches > 0) {
-                throw new CheckException(String.join(errors, '\n'));
+                String message = String.join(errors, '\n');
+                if (mismatches > errors.size()) {
+                    message += '\nOmitted ' + (mismatches - errors.size());
+                }
+                throw new CheckException(message);
             }
         }
     }
