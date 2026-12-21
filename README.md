@@ -17,27 +17,27 @@ Choose one installation method per org. Install SfCheck wherever you deploy test
 
 ### Unlocked package
 
-Install [SfCheck 0.1.2](https://github.com/evan-hyer/apex-unit-testing-pattern/releases/tag/sfcheck-v0.1.2) in a [Developer Edition org](https://login.salesforce.com/packaging/installPackage.apexp?p0=04tak0000013SOzAAM) or [sandbox](https://test.salesforce.com/packaging/installPackage.apexp?p0=04tak0000013SOzAAM). With the Salesforce CLI, replace `my-dev` with your authorized org alias.
+Install [SfCheck 0.2.0](https://github.com/evan-hyer/apex-unit-testing-pattern/releases/tag/sfcheck-v0.2.0) in a [Developer Edition org](https://login.salesforce.com/packaging/installPackage.apexp?p0=04tak0000013UyfAAE) or [sandbox](https://test.salesforce.com/packaging/installPackage.apexp?p0=04tak0000013UyfAAE). With the Salesforce CLI, replace `my-dev` with your authorized org alias.
 
 ```sh
-sf package install -p 04tak0000013SOzAAM -o my-dev -r -w 10
+sf package install -p 04tak0000013UyfAAE -o my-dev -r -w 10
 ```
 
 Find newer install IDs in [GitHub Releases](https://github.com/evan-hyer/apex-unit-testing-pattern/releases). The package includes only `SfCheck`, `SfCases` and `SfCheckTest`.
 
 ### Source deployment
 
-[![Deploy to Salesforce](https://img.shields.io/badge/Deploy%20to-Salesforce-%2300a1e0?style=for-the-badge&logo=appveyor)](https://githubsfdeploy.herokuapp.com?owner=evan-hyer&repo=apex-unit-testing-pattern&ref=apex-v0.1.1)
+[![Deploy to Salesforce](https://img.shields.io/badge/Deploy%20to-Salesforce-%2300a1e0?style=for-the-badge&logo=appveyor)](https://githubsfdeploy.herokuapp.com?owner=evan-hyer&repo=apex-unit-testing-pattern&ref=sfcheck-v0.2.0)
 
-The button opens the third-party [GitHub Salesforce Deploy Tool](https://github.com/afawcett/githubsfdeploy) at [SfCheck 0.1.1](https://github.com/evan-hyer/apex-unit-testing-pattern/releases/tag/apex-v0.1.1). Choose a development org or sandbox. Before deploying, check that the preview lists only `SfCheck`, `SfCases` and `SfCheckTest`.
+The button opens the third-party [GitHub Salesforce Deploy Tool](https://github.com/afawcett/githubsfdeploy) at [SfCheck 0.2.0](https://github.com/evan-hyer/apex-unit-testing-pattern/releases/tag/sfcheck-v0.2.0). Choose a development org or sandbox. Before deploying, check that the preview lists only `SfCheck`, `SfCases` and `SfCheckTest`.
 
-To use the Salesforce CLI directly, [download the source ZIP](https://github.com/evan-hyer/apex-unit-testing-pattern/releases/download/apex-v0.1.1/SfCheck-0.1.1.zip), extract it and run this command from the extracted directory. Replace `my-dev` with your authorized org alias.
+To use the Salesforce CLI directly, [download the source ZIP](https://github.com/evan-hyer/apex-unit-testing-pattern/archive/refs/tags/sfcheck-v0.2.0.zip), extract it and run this command from the extracted directory. Replace `my-dev` with your authorized org alias.
 
 ```sh
 sf project deploy start -d packages/apex -o my-dev -l RunSpecifiedTests -t SfCheckTest -w 15
 ```
 
-The 0.1.1 source release contains the same Apex classes as the first unlocked package.
+The source archive also includes the optional Node generator and examples. The command above deploys only the Apex library.
 
 ## Apex in five minutes
 

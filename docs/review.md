@@ -28,4 +28,6 @@ Four moderate findings concern Node imports and wire adapters in Jest-only code.
 
 The first unlocked package passed a clean scratch-org install. All 12 Apex tests passed with the examples deployed separately. A Trailhead check-only deployment of the source passed the same 12 tests.
 
-The checks do not demonstrate a production deployment, scratch-org package upgrade, browser end-to-end behavior or a production Platform Cache partition. See [fixture costs](fixtures.md) and [release procedure](releases.md).
+[SfCheck 0.2 validation](https://github.com/evan-hyer/apex-unit-testing-pattern/actions/runs/50833697436) upgraded 0.1.2 in a scratch org, ran 28 Apex tests and reran only `RelayCasesTest.test_four_hours`. A Trailhead check-only deployment passed all 28. Changing `>= 240` to `> 240` in a disposable copy failed exactly three of 14 generated tests (`test_four_hours`, `test_exact_cap`, `test_above_cap`). The grouped example exercises the same cases again.
+
+The checks do not demonstrate a production deployment, browser end-to-end behavior or a production Platform Cache partition. See [fixture costs](fixtures.md) and [release procedure](releases.md).
