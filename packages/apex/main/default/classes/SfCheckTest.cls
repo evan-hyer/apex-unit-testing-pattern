@@ -1,5 +1,44 @@
 @IsTest
 private class SfCheckTest {
+    private class Capture implements SfCases.Scenario {
+        List<String> seen = new List<String>();
+        public void verify(SfCases.Row row, SfCheck.Report report) {
+            seen.add(row.label);
+            report.compare(row.label + '.n', 2, row.numberValue('n'));
+        }
+    }
+
+    @IsTest
+    static void selectsOneExactCaseWithoutChangingTheTable() {
+        List<SfCases.Row> rows = SfCases.parse(
+            'case,n\nA,1\na,2', 'case,n', new Set<String>{ 'n' }, new Set<String>()
+        );
+        Capture scenario = new Capture();
+        SfCases.runOne(rows, 'a', scenario);
+        Assert.areEqual(new List<String>{ 'a' }, scenario.seen);
+        Assert.areEqual(2, rows.size());
+        try {
+            SfCases.runOne(rows, 'A', scenario);
+            Assert.fail('Expected the selected comparison to fail');
+        } catch (SfCheck.CheckException failure) {
+            Assert.isTrue(failure.getMessage().contains('A.n'));
+        }
+    }
+
+    @IsTest
+    static void rejectsMissingAndAmbiguousCasesBeforeVerification() {
+        SfCases.Row row = new SfCases.Row(new Map<String, String>{ 'case' => '001' });
+        Capture scenario = new Capture();
+        for (String idValue : new List<String>{ null, ' ', '1', '001' }) {
+            try {
+                SfCases.runOne(new List<SfCases.Row>{ row, row }, idValue, scenario);
+                Assert.fail('Expected a missing or ambiguous case');
+            } catch (SfCases.InvalidTableException expected) {
+                Assert.isTrue(expected.getMessage().contains('case ID'));
+            }
+        }
+        Assert.areEqual(0, scenario.seen.size());
+    }
     @IsTest
     static void boundsDiagnosticsAcrossABatch() {
         SfCheck.Budget cost = new SfCheck.Budget();

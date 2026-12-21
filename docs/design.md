@@ -19,4 +19,4 @@ The focus here is one named business table, two platform-specific checks and use
 
 ## Limits
 
-The Jest suite uses stubs for base components and Apex. It cannot prove browser or database behavior. An Apex table gives one native result. Generated standalone methods, matrix generation, automatic retries and a general-purpose mocking engine are outside this preview.
+The Jest suite uses stubs for base components and Apex. It cannot prove browser or database behavior. An Apex table gives one native result. The [optional generator](independent-cases.md) creates separate methods for independent reruns. Matrix generation, automatic retries and a general-purpose mocking engine remain outside the library.

@@ -7,8 +7,8 @@
       "path": "packages/apex",
       "default": true,
       "package": "SfCheck",
-      "versionName": "Named cases and fluent assertions",
-      "versionNumber": "0.1.2.NEXT",
+      "versionName": "Independently runnable Apex cases",
+      "versionNumber": "0.2.0.NEXT",
       "definitionFile": "config/project-scratch-def.json"
     },
     { "path": "examples" }

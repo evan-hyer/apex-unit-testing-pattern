@@ -142,6 +142,26 @@ public class SfCases {
         return rows;
     }
 
+    /** Select exactly one case by its case-sensitive ID. The caller owns the transaction. */
+    public static void runOne(List<Row> rows, String caseId, Scenario scenario) {
+        if (String.isBlank(caseId) || rows == null) {
+            throw new InvalidTableException('Expected rows and a case ID');
+        }
+        Row selected;
+        for (Row item : rows) {
+            if (caseId.equals(item.label)) {
+                if (selected != null) {
+                    throw new InvalidTableException('Duplicate case ID ' + caseId);
+                }
+                selected = item;
+            }
+        }
+        if (selected == null) {
+            throw new InvalidTableException('Unknown case ID ' + caseId);
+        }
+        run(new List<Row>{ selected }, scenario);
+    }
+
     /** Every scenario must contribute at least one comparison to the shared report. */
     public static void run(List<Row> rows, Scenario scenario) {
         SfCheck.Report results = new SfCheck.Report();

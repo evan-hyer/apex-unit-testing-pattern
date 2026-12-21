@@ -1,7 +1,6 @@
 @IsTest
-private class RelayContractTest implements SfCases.Scenario {
-    @IsTest
-    static void allCredits() {
+public class RelayContractTest implements SfCases.Scenario {
+    private static List<SfCases.Row> loadCases() {
         StaticResource source = [
             SELECT Body
             FROM StaticResource
@@ -15,6 +14,17 @@ private class RelayContractTest implements SfCases.Scenario {
             new Set<String>{ 'planned' }
         );
         Assert.areEqual(14, rows.size());
+        return rows;
+    }
+    public static void runCase(String caseId) {
+        List<SfCases.Row> rows = loadCases();
+        SfCheck.Budget cost = new SfCheck.Budget();
+        SfCases.runOne(rows, caseId, new RelayContractTest());
+        cost.atMost(0, 0, 0);
+    }
+    @IsTest
+    static void allCredits() {
+        List<SfCases.Row> rows = loadCases();
         SfCheck.Budget cost = new SfCheck.Budget();
         SfCases.run(rows, new RelayContractTest());
         cost.atMost(0, 0, 0);
